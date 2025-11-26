@@ -66,7 +66,46 @@ import { AuthService } from '../../services/auth.service';
               placeholder="Enter your phone number">
           </div>
 
-          <!-- Gender -->
+          <!-- Role Selection - ADD THIS NEW SECTION -->
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">
+              I am a *
+            </label>
+            <div class="grid grid-cols-2 gap-3">
+              <label *ngFor="let roleOption of roleOptions" 
+                     class="flex items-center justify-center p-3 border rounded-lg cursor-pointer transition duration-200"
+                     [class.border-primary-500]="userData.role === roleOption.value"
+                     [class.bg-primary-50]="userData.role === roleOption.value"
+                     [class.border-gray-300]="userData.role !== roleOption.value">
+                <input
+                  type="radio"
+                  name="role"
+                  [value]="roleOption.value"
+                  [(ngModel)]="userData.role"
+                  (change)="onRoleChange()"
+                  required
+                  class="sr-only">
+                <span class="text-sm font-medium">{{ roleOption.label }}</span>
+              </label>
+            </div>
+          </div>
+
+          
+          <div *ngIf="userData.role === 'employer'">
+            <label for="company" class="block text-sm font-medium text-gray-700 mb-1">
+              Company Name *
+            </label>
+            <input
+              id="company"
+              name="company"
+              type="text"
+              [(ngModel)]="userData.company"
+              [required]="userData.role === 'employer'"
+              class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition duration-200"
+              placeholder="Enter your company name">
+          </div>
+
+          
           <div>
             <label class="block text-sm font-medium text-gray-700 mb-1">
               Gender *
@@ -89,7 +128,7 @@ import { AuthService } from '../../services/auth.service';
             </div>
           </div>
 
-          <!-- Age -->
+          
           <div>
             <label for="age" class="block text-sm font-medium text-gray-700 mb-1">
               Age *
@@ -106,7 +145,7 @@ import { AuthService } from '../../services/auth.service';
               placeholder="Enter your age">
           </div>
 
-          <!-- Password -->
+          
           <div>
             <label for="password" class="block text-sm font-medium text-gray-700 mb-1">
               Password *
@@ -139,7 +178,7 @@ import { AuthService } from '../../services/auth.service';
             </div>
           </div>
 
-          <!-- Submit Button -->
+          
           <button
             type="submit"
             [disabled]="loading"
@@ -150,7 +189,7 @@ import { AuthService } from '../../services/auth.service';
             </div>
           </button>
 
-          <!-- Login Link -->
+          
           <div class="text-center pt-4 border-t border-gray-200">
             <p class="text-gray-600 text-sm">
               Already have an account?
@@ -171,13 +210,20 @@ export class RegisterComponent {
     phone: '',
     gender: '',
     age: null as number | null,
-    password: ''
+    password: '',
+    role: 'job_seeker' as 'job_seeker' | 'employer', // ADD THIS - Default role
+    company: '' 
   };
 
   genderOptions = [
     { value: 'male', label: 'Male' },
     { value: 'female', label: 'Female' },
     { value: 'other', label: 'Other' }
+  ];
+
+  roleOptions = [
+    { value: 'job_seeker', label: 'Job Seeker' },
+    { value: 'employer', label: 'Employer' }
   ];
 
   showPassword = false;
@@ -189,6 +235,13 @@ export class RegisterComponent {
     private router: Router
   ) {}
 
+  // ADD THIS METHOD - Handle role change
+  onRoleChange(): void {
+    if (this.userData.role !== 'employer') {
+      this.userData.company = '';
+    }
+  }
+
   togglePasswordVisibility(): void {
     this.showPassword = !this.showPassword;
   }
@@ -199,8 +252,14 @@ export class RegisterComponent {
 
     // Basic validation
     if (!this.userData.name || !this.userData.email || !this.userData.phone || 
-        !this.userData.gender || !this.userData.age || !this.userData.password) {
+        !this.userData.gender || !this.userData.age || !this.userData.password || !this.userData.role) {
       this.error = 'All fields are required';
+      this.loading = false;
+      return;
+    }
+
+    if (this.userData.role === 'employer' && !this.userData.company) {
+      this.error = 'Company name is required for employers';
       this.loading = false;
       return;
     }
@@ -223,12 +282,18 @@ export class RegisterComponent {
       this.userData.password,
       this.userData.phone,
       this.userData.gender,
-      this.userData.age!
+      this.userData.age!,
+      this.userData.role,
+      this.userData.company
     ).subscribe({
-      next: () => {
+      next: (response) => {
         this.loading = false;
+        if (response.user.role === 'employer') {
+        this.router.navigate(['/employer-dashboard']);
+      } else {
         this.router.navigate(['/dashboard']);
-      },
+      }
+    },
       error: (error) => {
         this.loading = false;
         this.error = error.error?.message || 'Registration failed. Please try again.';

@@ -19,6 +19,10 @@ export class ApplicationService {
     return this.http.get<Application[]>(`${this.apiUrl}/my-applications`);
   }
 
+  getEmployerApplications(): Observable<Application[]> {
+    return this.http.get<Application[]>(`${this.apiUrl}/employer/my-job-applications`);
+  }
+
   updateApplicationStatus(applicationId: string, status: string): Observable<Application> {
     return this.http.put<Application>(`${this.apiUrl}/${applicationId}`, { status });
   }

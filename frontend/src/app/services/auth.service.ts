@@ -22,9 +22,9 @@ export class AuthService {
     }
   }
 
-  register(name: string, email: string, password: string, phone: string, gender: string, age: number): Observable<AuthResponse> {
+  register(name: string, email: string, password: string, phone: string, gender: string, age: number, role: string, company: string = ''): Observable<AuthResponse> {
     return this.http.post<AuthResponse>(`${this.apiUrl}/register`, { 
-      name, email, password, phone, gender, age 
+      name, email, password, phone, gender, age, role, company
     }).pipe(tap(response => this.setAuth(response)));
   }
 

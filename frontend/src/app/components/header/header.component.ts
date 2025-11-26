@@ -22,9 +22,9 @@ import { Subscription } from 'rxjs';
                  class="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition duration-200">
                 Browse Jobs
               </a>
-              <a *ngIf="currentUser" [routerLink]="['/dashboard']" 
+              <a *ngIf="currentUser" [routerLink]="getDashboardLink()" 
                  class="text-gray-700 hover:text-primary-600 px-3 py-2 rounded-md text-sm font-medium transition duration-200">
-                Dashboard
+                {{ getDashboardText() }}
               </a>
             </div>
           </div>
@@ -75,6 +75,29 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.userSubscription) {
       this.userSubscription.unsubscribe();
+    }
+  }
+
+  getDashboardLink(): string {
+    if (!this.currentUser) return '/dashboard';
+  
+    if (this.currentUser.role === 'employer' || this.currentUser.role === 'admin') {
+      return '/employer/dashboard';
+    } else {
+      return '/dashboard';
+    }
+  }
+
+  getDashboardText(): string {
+    if (!this.currentUser) return 'Dashboard';
+  
+    switch (this.currentUser.role) {
+      case 'employer':
+        return 'Employer Dashboard';
+      case 'admin':
+        return 'Admin Dashboard';
+      default:
+        return 'My Dashboard';
     }
   }
 

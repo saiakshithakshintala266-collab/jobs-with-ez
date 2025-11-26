@@ -37,6 +37,30 @@ router.post('/', auth, async (req, res) => {
   }
 });
 
+// Get applications for employer's jobs
+router.get('/employer/my-job-applications', auth, async (req, res) => {
+  try {
+    // Check if user is employer
+    if (req.user.role !== 'employer' && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Only employers can access this' });
+    }
+
+    // Find all jobs posted by this employer
+    const employerJobs = await Job.find({ postedBy: req.user.id });
+    const jobIds = employerJobs.map(job => job._id);
+
+    // Find applications for these jobs
+    const applications = await Application.find({ job: { $in: jobIds } })
+      .populate('job')
+      .populate('applicant', 'name email phone')
+      .sort({ createdAt: -1 });
+
+    res.json(applications);
+  } catch (error) {
+    res.status(500).json({ message: 'Server error' });
+  }
+});
+
 // Get user's applications
 router.get('/my-applications', auth, async (req, res) => {
   try {

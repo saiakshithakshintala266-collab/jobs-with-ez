@@ -34,6 +34,19 @@ const userSchema = new mongoose.Schema({
     required: true,
     min: 18,
     max: 100
+  },
+  role: {
+    type: String,
+    enum: ['job_seeker', 'employer', 'admin'],
+    default: 'job_seeker'
+  },
+  company: {
+    type: String,
+    default: ''
+  },
+  isVerified: {
+    type: Boolean,
+    default: false
   }
 }, {
   timestamps: true

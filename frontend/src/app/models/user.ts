@@ -5,6 +5,9 @@ export interface User {
   phone: string;
   gender: string;
   age: number;
+  role: 'job_seeker' | 'employer' | 'admin';
+  company?: string;
+  isVerified?: boolean; 
 }
 
 export interface AuthResponse {

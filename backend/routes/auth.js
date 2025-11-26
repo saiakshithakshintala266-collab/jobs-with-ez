@@ -7,11 +7,15 @@ const router = express.Router();
 // Register
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, phone, gender, age } = req.body;
+    const { name, email, password, phone, gender, age, role, company } = req.body;
 
     // Validation
-    if (!name || !email || !password || !phone || !gender || !age) {
+    if (!name || !email || !password || !phone || !gender || !age || !role) {
       return res.status(400).json({ message: 'All fields are required' });
+    }
+
+     if (role === 'employer' && !company) {
+      return res.status(400).json({ message: 'Company name is required for employers' });
     }
 
     if (password.length < 6) {
@@ -27,7 +31,7 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'User already exists with this email' });
     }
 
-    user = new User({ name, email, password, phone, gender, age });
+    user = new User({ name, email, password, phone, gender, age, role, company });
     await user.save();
 
     const token = jwt.sign(
@@ -44,7 +48,9 @@ router.post('/register', async (req, res) => {
         email: user.email,
         phone: user.phone,
         gender: user.gender,
-        age: user.age
+        age: user.age,
+        role: user.role,
+        company: user.company 
       }
     });
   } catch (error) {
@@ -87,7 +93,9 @@ router.post('/login', async (req, res) => {
         email: user.email,
         phone: user.phone,
         gender: user.gender,
-        age: user.age
+        age: user.age,
+        role: user.role,
+        company: user.company 
       }
     });
   } catch (error) {

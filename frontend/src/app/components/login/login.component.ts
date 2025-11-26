@@ -127,15 +127,33 @@ export class LoginComponent {
       return;
     }
 
+    // this.authService.login(this.credentials.email, this.credentials.password).subscribe({
+    //   next: () => {
+    //     this.loading = false;
+    //     this.router.navigate([this.returnUrl]); // Navigate to return URL after login
+    //   },
+    //   error: (error: any) => {
+    //     this.loading = false;
+    //     this.error = error.error?.message || 'Login failed. Please check your credentials and try again.';
+    //   }
+    // });
+
     this.authService.login(this.credentials.email, this.credentials.password).subscribe({
-      next: () => {
-        this.loading = false;
-        this.router.navigate([this.returnUrl]); // Navigate to return URL after login
-      },
-      error: (error: any) => {
-        this.loading = false;
-        this.error = error.error?.message || 'Login failed. Please check your credentials and try again.';
+    next: (response) => {
+      this.loading = false;
+      
+      // Redirect based on user role
+      const user = response.user;
+      if (user.role === 'employer' || user.role === 'admin') {
+        this.router.navigate(['/employer-dashboard']);
+      } else {
+        this.router.navigate([this.returnUrl]);
       }
-    });
+    },
+    error: (error) => {
+      this.loading = false;
+      this.error = error.error?.message || 'Login failed. Please check your credentials and try again.';
+    }
+  });
   }
 }
